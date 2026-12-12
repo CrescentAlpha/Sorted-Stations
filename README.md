@@ -107,6 +107,7 @@ If you ever want to reset all stored custom tags and vehicle marker colors back 
 - **Sorting Features (all players, including guests)**:
   - **Client-Side Safe**: All sorting is purely local — only your own display list is reordered. No game state, network replication, or automation routes are affected.
   - Works in any multiplayer session or on a Dedicated Server **even if the host / server does not have this mod installed**. Each player with the mod gets sorted lists independently.
+  - **Dedicated Servers**: Do **not** install this mod on the dedicated server. There is no server build, and none is needed — as of v1.0.2 this mod declares `RequiredOnRemote: false` in its `.uplugin`, so clients with the mod can join a server that does not have it installed (no more "Server missing mods: Sorted Stations"). The module also skips all hook registration when running as a dedicated server process; the session host in host-and-play is unaffected.
 
 - **Remote Renaming & Color Customization (single-player / host only)**:
   - **Single-Player / Host**: Fully supported and saved normally.
@@ -125,6 +126,12 @@ If you ever want to reset all stored custom tags and vehicle marker colors back 
 ---
 
 ## Changelog
+
+### v1.0.2
+* **Bug Fix: Dedicated Server Connection**
+  * Fixed joining a Dedicated Server / multiplayer host without this mod being rejected with "Server missing mods: Sorted Stations" (GitHub Issue #2). The mod is client-side only, but its `.uplugin` did not declare that, so SML treated it as required on both sides.
+  * Declared the mod client-only via `RequiredOnRemote: false` (with `AcceptsAnyRemoteVersion: true` for older SML versions). The server / host no longer needs this mod installed; each player optionally installs it on their own client.
+  * Added a dedicated-server guard in `StartupModule()`: when running as a dedicated server process, the module now skips hook registration and config application entirely. Single-player and host-and-play (listen server host) behavior is unchanged.
 
 ### v1.0.1
 * **New Feature: Remote Renaming from Map Menu**

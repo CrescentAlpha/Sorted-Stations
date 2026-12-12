@@ -14,6 +14,7 @@
 #include "UI/SortedStationsResetConfigWidget.h"
 #include "Configuration/ModConfiguration.h"
 #include "Misc/CoreDelegates.h"
+#include "Misc/CoreMisc.h"
 #include "Engine/UserDefinedEnum.h"
 #include "Internationalization/Internationalization.h"
 #include "Components/PanelWidget.h"
@@ -554,6 +555,15 @@ void FSortedStationsModule::StartupModule()
 	// 必ず !WITH_EDITOR でガードして実機プレイ時のみフックを適用する。
 	if (!WITH_EDITOR)
 	{
+		// 本MODはクライアント専用（Issue #2）。専用サーバーではUIもローカルソートも不要なため、
+		// フック登録・設定適用を一切行わない。RequiredOnRemote=false と併せ、
+		// サーバー側に本MODが無くても接続できるようにする。ホスト（Listen Server）では false のため従来通り動作する。
+		if (IsRunningDedicatedServer())
+		{
+			UE_LOG(LogSortedStations, Display, TEXT("SortedStations is client-only; skipping hook registration on dedicated server"));
+			return;
+		}
+
 		// Fix #6: 起動時に UClass* / UUserDefinedEnum* をキャッシュ（以降 LoadClass/LoadObject 不要）
 		s_ConfigClass = LoadClass<UModConfiguration>(nullptr, TEXT("/SortedStations/SortedStationsModule_Config.SortedStationsModule_Config_C"));
 		if (s_ConfigClass)
